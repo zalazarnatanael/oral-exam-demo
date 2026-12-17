@@ -81,16 +81,33 @@ npm run dev
 | No credit or too many requests | Check your balance at OpenAI |
 | The microphone is not available | Allow it in the browser and try again |
 
-### Optional settings
+### Models, and why these
 
-They also go in `.env.local`:
+The defaults are the cheapest current models that did the job. Prices are from the
+[OpenAI price list](https://developers.openai.com/api/docs/pricing) on December 17, 2026.
 
-| Variable | Default | For |
-| --- | --- | --- |
-| `REALTIME_MODEL` | `gpt-realtime-2.1` | The voice. `gpt-realtime-2.1-mini` is cheaper, but follows the exam less well |
-| `EVALUATION_MODEL` | `gpt-6.3-astra` | Questions and scores |
-| `OBSERVATION_MODEL` | same as `EVALUATION_MODEL` | The camera |
-| `TRANSCRIPTION_MODEL` | `gpt-4o-transcribe` | The words of the student |
+| For | Default | Price | Why |
+| --- | --- | --- | --- |
+| The voice of the examiner | `gpt-realtime-2.1-mini` | $10 in / $20 out per 1M audio tokens | It listens and speaks directly, so there is little delay. About a third of the price of `gpt-realtime-2.1` |
+| Questions and scores | `gpt-6-luna` | $0.10 in / $0.50 out per 1M tokens | It passed all the evals, 5 runs per case, and costs 80 times less than `gpt-6.3-astra` |
+| The camera | `gpt-6-luna` | the same | It reads pictures and returns a fixed format, which the app needs |
+| The words of the student | `gpt-transcribe` | $0.0045 per minute | `gpt-4o-mini-transcribe` is cheaper, but OpenAI turns it off on February 26, 2027 |
+
+In a two-minute test exam, the voice cost about **$0.03**. The same tokens with `gpt-realtime-2.1` would cost
+about $0.12. The camera and the scores are not in that number.
+
+**The voice is where the cheap model is weaker.** In that test it kept the order of the questions and closed the
+exam, but it once said that it was thinking before it asked, and it added one follow-up too many. For an important
+demo, use the bigger one.
+
+To change a model, add its line to `.env.local` and restart the app:
+
+```bash
+REALTIME_MODEL=gpt-realtime-2.1
+EVALUATION_MODEL=gpt-6.3-astra
+OBSERVATION_MODEL=gpt-6.3-astra      # without it, the camera uses EVALUATION_MODEL
+TRANSCRIPTION_MODEL=gpt-transcribe
+```
 
 > **Do not put it on the internet as it is.** There is no login, so anyone with the link would spend your credit.
 

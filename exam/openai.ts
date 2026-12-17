@@ -1,10 +1,11 @@
 import "server-only";
 import OpenAI, { APIError } from "openai";
 
-export const REALTIME_MODEL = process.env.REALTIME_MODEL || "gpt-realtime-2.1";
-export const EVALUATION_MODEL = process.env.EVALUATION_MODEL || "gpt-6.3-astra";
+/** The cheapest current models that pass the evals. The README explains each choice. */
+export const REALTIME_MODEL = process.env.REALTIME_MODEL || "gpt-realtime-2.1-mini";
+export const EVALUATION_MODEL = process.env.EVALUATION_MODEL || "gpt-6-luna";
 export const OBSERVATION_MODEL = process.env.OBSERVATION_MODEL || EVALUATION_MODEL;
-export const TRANSCRIPTION_MODEL = process.env.TRANSCRIPTION_MODEL || "gpt-4o-transcribe";
+export const TRANSCRIPTION_MODEL = process.env.TRANSCRIPTION_MODEL || "gpt-transcribe";
 
 export type ApiFailure = "missing_key" | "bad_request" | "invalid_key" | "no_credit" | "openai_error";
 
