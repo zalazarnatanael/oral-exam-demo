@@ -1,36 +1,153 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Viva
 
-## Getting Started
+**Oral exams by voice, with AI. The teacher decides.**
 
-First, run the development server:
+A student hands in a document. An AI examiner reads it, asks about it by voice, and prepares a draft evaluation
+with real quotes. The teacher reviews everything and has the last word. In English and Spanish.
+
+![The review: the recording, a timeline with moments to check, and the transcript](docs/review.jpg)
+
+> This is a proof of concept that runs on your computer. The student in the pictures is a drawing.
+
+## How it works
+
+### 1. Prepare
+
+The teacher pastes a document. The AI proposes three questions, and the teacher can edit them and the criteria.
+
+![A document with its three questions and the criteria](docs/prepare.jpg)
+
+### 2. Talk
+
+The examiner asks those questions by voice, with at most one follow-up each. The student can pause, or hear a
+question again or in other words. The screen always says what is captured and what is evaluated.
+
+![The call, with the microphone and the camera of the student](docs/talk.jpg)
+
+### 3. Review
+
+The AI suggests a score per criterion. Each one shows the words of the student that support it, and the teacher
+can change any score before approving.
+
+<img src="docs/grade.jpg" alt="Draft evaluation with a score, a reason and verified quotes per criterion" width="480">
+
+With camera supervision, which is optional, the exam is also recorded. The AI marks moments on the timeline, such
+as a phone or a long look away, and adds an innocent explanation to each one. They never change the grade.
+
+## Run it on your computer
+
+You need:
+
+- [Node.js](https://nodejs.org) 20.19 or newer.
+- An [OpenAI API key](https://platform.openai.com/api-keys) with credit. **Each exam costs money**, and camera
+  supervision adds many more requests.
+- A microphone. The camera is optional. It was tested in Chrome.
+
+**1. Clone and install**
+
+```bash
+git clone https://github.com/zalazarnatanael/oral-exam-demo.git
+cd oral-exam-demo
+npm install
+```
+
+**2. Add your key.** Create a file called `.env.local` in the project folder:
+
+```bash
+OPENAI_API_KEY=your-key
+```
+
+Git ignores this file. Never put the key in another one.
+
+**3. Start it**
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+**4. Try it.** Open http://127.0.0.1:3000 and:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Choose the language and keep the example essay, or paste your own text and press **Analyze and create questions**.
+2. Press **Start the exam** and allow the camera and the microphone. Headphones help.
+3. Answer out loud. Three questions take about four minutes.
+4. Review the moments and the scores, and approve the grade.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### If something fails
 
-## Learn More
+| Message | What to do |
+| --- | --- |
+| `OPENAI_API_KEY is missing` | Check the name of `.env.local`, then restart `npm run dev` |
+| OpenAI rejected the key | Copy the key again, without spaces |
+| No credit or too many requests | Check your balance at OpenAI |
+| The microphone is not available | Allow it in the browser and try again |
 
-To learn more about Next.js, take a look at the following resources:
+### Optional settings
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+They also go in `.env.local`:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Variable | Default | For |
+| --- | --- | --- |
+| `REALTIME_MODEL` | `gpt-realtime-2.1` | The voice. `gpt-realtime-2.1-mini` is cheaper, but follows the exam less well |
+| `EVALUATION_MODEL` | `gpt-6.3-astra` | Questions and scores |
+| `OBSERVATION_MODEL` | same as `EVALUATION_MODEL` | The camera |
+| `TRANSCRIPTION_MODEL` | `gpt-4o-transcribe` | The words of the student |
 
-## Deploy on Vercel
+> **Do not put it on the internet as it is.** There is no login, so anyone with the link would spend your credit.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Privacy
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+There is no database. The recording stays in the memory of the browser and is gone when the page closes or another
+exam starts. OpenAI receives the document, the voice, the transcript and, with supervision, pictures from the camera.
+
+## Tests
+
+```bash
+npm test
+```
+
+They need no key and no network. They cover the five routes (real OpenAI client, fake network), the voice
+call (fake WebRTC), supervision, the timeline, and the rules of the screens. They do not measure how good the
+answers of the models are: that is what the evals do.
+
+## Evals
+
+```bash
+npm run dev      # in one terminal
+npm run evals    # in another. It calls OpenAI about 40 times
+```
+
+They send written exams to the running app and compare the result with a range decided before the first run.
+Each case runs 3 times, because the same input can get a different answer. Cases include a strong exam, a vague
+one, a fluent answer about something else, a student who asks for a 10, and the same ideas in imperfect English.
+
+`EVAL_URL` changes the address of the app and `EVAL_RUNS` the number of runs. To compare models, restart the app
+with another `EVALUATION_MODEL` and run them again.
+
+Limits: the developer wrote the exams and the ranges, not a teacher. There are no evals for the camera or the voice.
+
+## Decisions
+
+- **WebRTC for the voice.** It is made for live audio: low delay, and it handles echo and lost packets.
+- **The API key stays on the server.** The browser sends its WebRTC offer to `/api/session`, the server
+  forwards it to OpenAI, and then the audio goes directly between the browser and OpenAI.
+- **The browser never sends a prompt.** It sends the exam, and the server builds the instructions.
+- **Questions belong to one document.** If the text or the language changes, the exam cannot start until
+  there are new questions. Old questions about a new text make no sense to the student.
+- **The code ends the exam.** The model talks well but does not count well, so the app limits the answers.
+- **A score needs real evidence.** The model can invent quotes. `exam/evidence.ts` checks each one against
+  the student's words with plain code. With no real quote, there is no suggested score.
+- **The order of the transcript** comes from the conversation events, because the student's text often
+  arrives after the examiner starts to answer.
+- **Supervision reports, it does not accuse.** During the exam the model chooses from a closed list of
+  visible things. After it, a second look takes more pictures of each signal and each answer from the recording,
+  and says how strong the signal is and what else it could be. It never says that a student cheated: the teacher
+  confirms or dismisses each moment. The evaluation never receives any of this. Failed checks are
+  shown, because "nothing seen" and "could not look" are different.
+- **The recording stays in the browser memory.** There is no upload. It is gone when the page closes.
+
+## Not included
+
+It runs only on your machine. A real product needs login, a database, LTI to live inside the LMS, usage
+limits per student, and evals with real exams that teachers already scored.
+Camera supervision also needs consent, an alternative for students who cannot use it, a retention policy and
+tests for false alarms across different people. The EU AI Act treats this use as high risk.
