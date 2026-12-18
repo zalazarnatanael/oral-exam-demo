@@ -34,6 +34,57 @@ can change any score before approving.
 With camera supervision, which is optional, the exam is also recorded. The AI marks moments on the timeline, such
 as a phone or a long look away, and adds an innocent explanation to each one. They never change the grade.
 
+### 4. Check the moments (camera supervision)
+
+The camera is looked at twice: once during the exam, and once more after it.
+
+**During the exam.** Every 3 seconds the browser takes a picture. Every 3 pictures go to the AI, which may only
+answer with signals from a closed list:
+
+| Signal | What it means |
+|---|---|
+| Phone or device in use | A phone, tablet or second screen is visible |
+| Notes or a book | Paper, notes or a book are visible |
+| Another person | Someone else is in the picture |
+| Long look away from the screen | The student looks to one side for a long time |
+| The student is not visible | Nobody is in front of the camera |
+| Camera covered or dark | The picture shows nothing useful |
+
+The browser also notes two facts on its own, without AI: **the student left the exam page**, and **the student
+paused the exam** (and for how long).
+
+**After the exam.** The AI takes a second, slower look. For each signal and for each answer, it gets 8 pictures
+from that part of the recording and returns three things:
+
+- **How strong it is:** nothing, a possible signal, or a clear signal.
+- **What is visible**, described in one plain sentence.
+- **What else it could be:** an innocent explanation, always shown next to the signal.
+
+An answer appears in the list only if the second look found something in it. In the run below, the student
+answered the first question looking at the camera, the second one holding a sheet of paper, and the third one
+with a phone. The first answer does not appear at all.
+
+**What the teacher sees.** Each moment has its picture, the time, what is visible and the other explanation:
+
+<img src="docs/moments.jpg" alt="Moments to check: notes, a long look away (dismissed), possible outside help while answering, and a phone (confirmed)" width="560">
+
+The orange marks above the timeline are those moments. Clicking a mark, or the ▶ button of a moment, plays the
+recording from there, so the teacher sees with their own eyes what happened, with the voice of the student:
+
+<img src="docs/watch.jpg" alt="The recording stopped at 1:22, where the student holds a phone; the timeline shows the answers in blue and the moments in orange" width="560">
+
+Then the teacher decides, for each moment:
+
+- **Confirm:** I saw it, it happened.
+- **Dismiss:** it was nothing. The moment and its mark on the timeline turn pale. In the picture above, the
+  long look away was dismissed, because it was the same sheet of paper already marked as notes.
+
+Clicking the same button again undoes the decision. None of this changes the grade: the AI flags, it never
+accuses, and the teacher has the last word.
+
+If a check fails (no internet, an error from OpenAI), the screen says how many pictures could not be checked
+and offers to analyze the moments again. "Nothing found" and "nothing checked" are never shown the same way.
+
 ## Run it on your computer
 
 You need:
