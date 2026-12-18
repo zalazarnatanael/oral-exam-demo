@@ -162,6 +162,25 @@ TRANSCRIPTION_MODEL=gpt-transcribe
 
 > **Do not put it on the internet as it is.** There is no login, so anyone with the link would spend your credit.
 
+## Put it on the internet, with a password
+
+On the internet, anybody who finds the link could use your OpenAI credit. So when the `ACCESS_PASSWORD`
+environment variable exists, every page **and every API route** asks for that password first. The password is
+never in the code, because the repository is public. Without the variable, the demo stays open, as on your own
+computer.
+
+With [Vercel](https://vercel.com):
+
+```bash
+npx vercel link
+npx vercel env add OPENAI_API_KEY production
+npx vercel env add ACCESS_PASSWORD production
+npx vercel deploy --prod
+```
+
+The first visit shows a password page. After the right password, the browser keeps a cookie for 30 days. The
+cookie holds a signature of the password, not the password, so changing the password logs everybody out.
+
 ## Privacy
 
 There is no database. The recording stays in the memory of the browser and is gone when the page closes or another
