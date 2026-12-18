@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Moment } from "../supervision";
@@ -76,6 +76,18 @@ describe("moments", () => {
     expect(pressed()).toEqual(["false", "true"]);
     await userEvent.click(dismiss);
     expect(pressed()).toEqual(["false", "false"]);
+  });
+
+  it("keeps both decisions when two arrive before the screen updates", () => {
+    const notes: Moment = { ...phone, id: "n", kind: "notes", from: 40_000, to: 40_000 };
+    show({ moments: [phone, notes] });
+    const [first, second] = screen.getAllByRole("listitem");
+    act(() => {
+      within(first).getByRole("button", { name: t.confirm }).click();
+      within(second).getByRole("button", { name: t.dismiss }).click();
+    });
+    expect(within(first).getByRole("button", { name: t.confirm }).getAttribute("aria-pressed")).toBe("true");
+    expect(within(second).getByRole("button", { name: t.dismiss }).getAttribute("aria-pressed")).toBe("true");
   });
 
   it("does not confuse «nothing found» with «nothing checked»", () => {

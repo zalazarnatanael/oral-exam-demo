@@ -108,7 +108,11 @@ export function SupervisionReview({ t, supervision, cameraUnavailable }: Props) 
               canWatch={recording !== null}
               onWatch={() => watchFrom(moment.from)}
               onDecide={(decision) =>
-                setDecisions({ ...decisions, [moment.id]: decisions[moment.id] === decision ? undefined : decision })
+                // From the previous state: two clicks before a render must not undo each other.
+                setDecisions((previous) => ({
+                  ...previous,
+                  [moment.id]: previous[moment.id] === decision ? undefined : decision,
+                }))
               }
             />
           ))}
